@@ -1,0 +1,75 @@
+server:
+  port: 8084
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: ${SERVICE_NAME:cart-service}
+  
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:cart_schema}
+    username: ${DB_USERNAME:cart_user}
+    password: ${DB_PASSWORD:cart_password}
+    driver-class-name: org.postgresql.Driver
+    
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    schemas: public
+    
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+
+# 外部サービスURL
+external-services:
+  product-service:
+    url: ${PRODUCT_SERVICE_URL:http://localhost:8081}
+  auth-service:
+    url: ${AUTH_SERVICE_URL:http://localhost:8082}
+
+# JWT設定
+jwt:
+  secret: ${JWT_SECRET:mySecretKeyForCartService}
+  access-token-expiration: 3600000
+  refresh-token-expiration: 86400000
+
+# カート設定
+cart:
+  guest-cart-expiration-hours: 24
+  max-items-per-cart: 100
+  max-quantity-per-item: 99
+
+# ログ設定
+logging:
+  level:
+    com.example.cart: INFO
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# 管理エンドポイント
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
